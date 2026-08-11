@@ -31,7 +31,7 @@ on.exit({
 if (requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable()) {
   script_dir <- dirname(rstudioapi::getActiveDocumentContext()$path)
 } else {
-  script_dir <- here("heteropar26", "figures")
+  script_dir <- if (nzchar(Sys.getenv("PSTL_RSCRIPTS_DIR"))) Sys.getenv("PSTL_RSCRIPTS_DIR") else here("heteropar26", "figures")
 }
 
 # print(paste("Script directory:", script_dir))
@@ -42,7 +42,7 @@ source(file.path(script_dir, "R/meta.R"))
 # ------------------------------------------------------------------------------
 # CONFIG
 # ------------------------------------------------------------------------------
-out_dir <- file.path(script_dir, "plots_throughput_per_device_stdpar_vs_sycl")
+out_dir <- file.path(Sys.getenv("PSTL_OUT_DIR", unset = script_dir), "plots_throughput_per_device_stdpar_vs_sycl")
 if (!dir.exists(out_dir)) {
   dir.create(out_dir)
 }

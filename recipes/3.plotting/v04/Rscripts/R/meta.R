@@ -18,6 +18,13 @@ RESULTS_PATHS <- c(
   file.path(RESULTS_PATH, "v05-all-with-icpx-stdpar-fixed", "merged_data.csv")
 )
 
+# Allow the input CSV(s) to be supplied from outside (see ../generate_plots.sh),
+# so the scripts can be run against any merged_data.csv without editing them.
+# Comma-separated for multiple files.
+if (nzchar(Sys.getenv("PSTL_BENCH_CSV"))) {
+  RESULTS_PATHS <- strsplit(Sys.getenv("PSTL_BENCH_CSV"), ",", fixed = TRUE)[[1]]
+}
+
 PRINTABLE_NAMES <- list(
   "na" = "N/A",
   "n/a" = "N/A",
@@ -138,8 +145,13 @@ custom_theme <-
 
 # Custom formatters for time and throughput axes
 # Helper function to format microseconds into readable units
-# x is in ns
-time_formatter <- function(x_ns) {
+# x is in us, matching the `time_us` column of merged_data.csv that every time
+# plot maps to y.  Previously this function declared its input as ns while all
+# callers passed us, so every tick label came out 1000x too small (the tick
+# printed "100 ns" was really 100 us).  Convert to ns up front and keep the
+# rest of the ladder unchanged.
+time_formatter <- function(x_us) {
+  x_ns <- x_us * 1000
   ifelse(x_ns < 1000, paste0(x_ns, " ns"),
     ifelse(x_ns < 1000000, paste0(x_ns / 1000, " us"),
       ifelse(x_ns < 1000000000, paste0(x_ns / 1000000, " ms"),

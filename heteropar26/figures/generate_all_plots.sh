@@ -1,0 +1,1 @@
+/workspace/02_ws/pstl-gpu/recipes/3.plotting/v04/Rscripts/generate_all_plots.sh
